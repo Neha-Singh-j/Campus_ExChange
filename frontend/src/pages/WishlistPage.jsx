@@ -59,9 +59,9 @@ export default function WishlistPage({ listings, onToggleWishlist, onOpenChat, o
     <div className="content-col" style={{ paddingTop: 'calc(24*var(--u))' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 'calc(6*var(--u))' }}>
         <span style={{ fontSize: 'calc(11*var(--u))', color: 'var(--muted)' }}>{campus.name} › Student Commons › Wishlist &amp; Alerts</span>
-        <button type="button" className="btn btn-ghost-dark btn-sm">Share with Roommate / Group</button>
+        {/* <button type="button" className="btn btn-ghost-dark btn-sm">Share with Roommate / Group</button> */}
       </div>
-      <div className="micro-label" style={{ marginBottom: 'calc(8*var(--u))' }}>LIVE PEER PRICE RADAR • SPRING SEMESTER</div>
+      <div className="micro-label" style={{ marginBottom: 'calc(8*var(--u))' }}>LIVE PEER PRICE RADAR </div>
       <h1 style={{ marginBottom: 'calc(8*var(--u))' }}>My Campus Wishlist &amp; Saved Alerts</h1>
       <p style={{ fontSize: 'calc(13*var(--u))', color: 'var(--muted)', marginBottom: 'calc(24*var(--u))' }}>
         Track course textbooks, dorm essentials, and upcoming move-out deals. Get notified the second a peer lists an item you need on {campus.short} grounds.

@@ -182,12 +182,14 @@ function AppShell() {
             onNavigate={setActiveTab}
           />
         )}
-
-        {activeTab === 'bundles' && (
+ {activeTab === 'bundles' && (
           <MoveOutBundlesPage onTriggerEscrow={handleTriggerEscrow} onOpenPostModal={() => setIsPostModalOpen(true)} />
         )}
+        {/* /*
+       
 
         {activeTab === 'synopsis' && <SynopsisPage />}
+        */ }
       </main>
 
       {/* Global Footer */}

@@ -10,7 +10,7 @@ const NAV_ITEMS = [
   { id: 'advanced-search', label: 'Advanced Search' },
   { id: 'wishlist', label: 'Wishlist' },
   { id: 'verification', label: 'Student Verification' },
-  { id: 'synopsis', label: 'Synopsis' },
+  // { id: 'synopsis', label: 'Synopsis' },
 ];
 
 export default function Navbar({ activeTab, setActiveTab, onOpenPostModal, wishlistCount, onOpenNotification }) {
@@ -66,12 +66,12 @@ export default function Navbar({ activeTab, setActiveTab, onOpenPostModal, wishl
               </svg>
               <span className="btn-post-text">Post an Item</span>
             </button>
-            <button type="button" className="bell-btn" onClick={onOpenNotification} aria-label="Notifications">
+            {/* <button type="button" className="bell-btn" onClick={onOpenNotification} aria-label="Notifications">
               <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
                 <path d="M9 1a5 5 0 0 1 5 5v3l1.5 2.5H2.5L4 9V6a5 5 0 0 1 5-5zM7 15.5a2 2 0 0 0 4 0" />
               </svg>
               <span className="bell-dot" />
-            </button>
+            </button> */}
             <div className="profile-wrap" onClick={() => go('verification')} title="Student verification & ID status">
               <div className="profile-avatar">{initials}</div>
               <div className="verified-badge-sm">

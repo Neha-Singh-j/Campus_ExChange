@@ -81,10 +81,10 @@ export default function VerificationPage({ selectedCampus, setSelectedCampus }) 
     <>
       <div className="protocol-bar">
         <div className="protocol-bar-inner">
-          <span className="protocol-text">University Institutional Cryptographic Verification Protocol v3.8</span>
+          {/* <span className="protocol-text">University Institutional Cryptographic Verification Protocol v3.8</span> */}
           <div className="protocol-chips">
-            <span className="pill pill-mint" style={{ fontSize: 'calc(9*var(--u))' }}>✓ FERPA &amp; Title IV Compliant</span>
-            <span className="pill pill-blue" style={{ fontSize: 'calc(9*var(--u))' }}>⟳ Registrar Direct-Sync Active</span>
+            {/* <span className="pill pill-mint" style={{ fontSize: 'calc(9*var(--u))' }}>✓ FERPA &amp; Title IV Compliant</span> */}
+            {/* <span className="pill pill-blue" style={{ fontSize: 'calc(9*var(--u))' }}>⟳ Registrar Direct-Sync Active</span> */}
           </div>
         </div>
       </div>
@@ -92,7 +92,7 @@ export default function VerificationPage({ selectedCampus, setSelectedCampus }) 
       <div className="content-col" style={{ paddingTop: 'calc(32*var(--u))' }}>
         <div className="verify-layout">
           <div style={{ minWidth: 0 }}>
-            <span className="pill pill-navy" style={{ marginBottom: 'calc(16*var(--u))', display: 'inline-flex' }}>🔒 ZERO UNVERIFIED PUBLIC ACCESS</span>
+            {/* <span className="pill pill-navy" style={{ marginBottom: 'calc(16*var(--u))', display: 'inline-flex' }}>🔒 ZERO UNVERIFIED PUBLIC ACCESS</span> */}
             <h1 style={{ marginBottom: 'calc(10*var(--u))' }}>Campus Security &amp; Student Identity Verification</h1>
             <p style={{ fontSize: 'calc(13*var(--u))', color: 'var(--muted)', maxWidth: 'calc(560*var(--u))' }}>
               Only verified students, faculty, and alumni with active .edu credentials can buy, sell, or trade. No strangers, no off-campus bots, zero scam tolerance.
@@ -128,7 +128,7 @@ export default function VerificationPage({ selectedCampus, setSelectedCampus }) 
                 </div>
               </div>
 
-              <div className="step-card">
+              {/* <div className="step-card">
                 <div className="step-label">STEP 03 / ON-CAMPUS TRACK</div>
                 <div className="step-title">Exchange Trust Index</div>
                 <div className="donut-wrap">
@@ -155,10 +155,10 @@ export default function VerificationPage({ selectedCampus, setSelectedCampus }) 
                   <div className="trust-stat"><div className="num" style={{ color: '#22c55e' }}>{CURRENT_USER.reportedDisputes}</div><div className="lbl">Disputes</div></div>
                   <div className="trust-stat"><div className="num">{CURRENT_USER.positiveReviews}</div><div className="lbl">Positive Reviews</div></div>
                 </div>
-              </div>
+              </div> */}
             </div>
 
-            <div className="card" style={{ padding: 'calc(20*var(--u))', marginBottom: 'calc(20*var(--u))' }}>
+            {/* <div className="card" style={{ padding: 'calc(20*var(--u))', marginBottom: 'calc(20*var(--u))' }}>
               <div style={{ fontSize: 'calc(13*var(--u))', fontWeight: 800, color: 'var(--navy)', marginBottom: 'calc(10*var(--u))' }}>University SSO Direct Gateway</div>
               <div className="sso-row">
                 <button type="button" className="sso-chip">{/log(in|on)/i.test(campus.sso) ? campus.sso : `${campus.sso} Login`}</button>
@@ -168,12 +168,12 @@ export default function VerificationPage({ selectedCampus, setSelectedCampus }) 
               <p style={{ fontSize: 'calc(10.5*var(--u))', color: 'var(--muted)', marginTop: 'calc(10*var(--u))' }}>
                 Alumni accounts are granted read-only marketplace access. Active enrollment required for buying and selling.
               </p>
-            </div>
+            </div> */}
 
             <div className="card" style={{ padding: 'calc(20*var(--u))', marginBottom: 'calc(20*var(--u))' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'calc(14*var(--u))', flexWrap: 'wrap', gap: 8 }}>
                 <div style={{ fontSize: 'calc(13*var(--u))', fontWeight: 800, color: 'var(--navy)' }}>Designated Campus Meetup Hubs</div>
-                <span className="pill pill-navy" style={{ fontSize: 'calc(9*var(--u))' }}>📹 CCTV 24/7 Recording</span>
+                {/* <span className="pill pill-navy" style={{ fontSize: 'calc(9*var(--u))' }}>📹 CCTV 24/7 Recording</span> */}
               </div>
               <div className="hub-cards">
                 {hubs.map((h) => (
