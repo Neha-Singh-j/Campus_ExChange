@@ -4,10 +4,20 @@ const config = require('./config'); // validates required settings (throws in pr
 const app = require('./app');
 const { connectDB } = require('./config/db');
 const { UPLOAD_DIR } = require('./utils/imageStore');
+const { ensureDemoSeeded } = require('./utils/seed');
 
 const start = async () => {
   await connectDB();
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+  if (process.env.AUTO_SEED !== 'false') {
+    ensureDemoSeeded()
+      .then((info) => {
+        if (info.seededCampuses > 0) {
+          console.log(`[seed] Populated demo listings for ${info.seededCampuses} empty campus(es).`);
+        }
+      })
+      .catch((err) => console.warn('[seed] Auto-seed skipped:', err.message));
+  }
 
   app.listen(config.port, () => {
     console.log('=======================================================');

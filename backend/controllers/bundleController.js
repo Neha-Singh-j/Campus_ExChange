@@ -108,14 +108,14 @@ exports.createBundle = async (req, res, next) => {
       items: Array.isArray(items) ? items : [items],
       note: note || 'Complete dorm setup from a graduating senior.',
       seller: {
-        name: 'Senior Cal Grad',
-        major: "EECS '25",
-        initials: 'SG',
+        name: 'Final Year Student',
+        major: "B.Tech '26",
+        initials: 'FY',
         avCls: 'avatar-dk',
         isSenior: true
       },
       cat: cat || 'dorm',
-      zone: zone || 'Unit 2 Towle Hall Loading Zone',
+      zone: zone || 'North Campus Hostel Loading Zone',
       includesDolly: includesDolly !== undefined ? Boolean(includesDolly) : true,
       grad: 'linear-gradient(135deg,#8a9db8,#5a7290)',
       claimed: false
@@ -188,8 +188,8 @@ exports.getBundleStats = async (req, res, next) => {
     res.status(200).json({
       success: true,
       data: {
-        countdownTarget: '2025-05-22T23:59:59Z',
-        avgSavings: '$340',
+        countdownTarget: '2026-05-22T23:59:59Z',
+        avgSavings: '₹2,500',
         totalSetups: 142,
         verifiedSeniors: '100%'
       }

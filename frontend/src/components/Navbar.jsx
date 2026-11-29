@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
+import CampusSelector from './CampusSelector';
 import LogoMark from './LogoMark';
-import { useCampus } from '../context/useCampus';
 import { initialsOf } from '../utils/format';
 
 const NAV_ITEMS = [
@@ -8,10 +8,10 @@ const NAV_ITEMS = [
   { id: 'wanted', label: 'Wanted Board' },
   { id: 'advanced-search', label: 'Advanced Search' },
   { id: 'wishlist', label: 'Wishlist' },
+  { id: 'account', label: 'My Profile' },
 ];
 
 export default function Navbar({ activeTab, setActiveTab, onOpenPostModal, wishlistCount, user, onLogin, onSignup, onLogout }) {
-  const { campus } = useCampus();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -46,8 +46,8 @@ export default function Navbar({ activeTab, setActiveTab, onOpenPostModal, wishl
             <span className="logo-word">Campus Exchange</span>
           </button>
 
-          <div className="hide-mobile" style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', whiteSpace: 'nowrap' }}>
-            🎓 {campus.name}
+          <div className="hide-mobile">
+            <CampusSelector />
           </div>
 
           <nav className="nav-links">{NAV_ITEMS.map((item) => renderLink(item, true))}</nav>
@@ -99,11 +99,12 @@ export default function Navbar({ activeTab, setActiveTab, onOpenPostModal, wishl
               ✕
             </button>
           </div>
-          <div style={{ marginBottom: 12, fontWeight: 700, color: 'var(--muted)' }}>🎓 {campus.name}</div>
+          <div style={{ marginBottom: 12 }}>
+            <CampusSelector />
+          </div>
           {NAV_ITEMS.map((item) => renderLink(item, false))}
           {user && (
             <>
-              <button type="button" className={`nav-link${activeTab === 'account' ? ' active' : ''}`} onClick={() => go('account')}>My Account</button>
               <button type="button" className="nav-link" onClick={() => { setMenuOpen(false); onLogout(); }}>Log out</button>
             </>
           )}

@@ -184,6 +184,9 @@ exports.getListing = async (req, res) => {
 
 // POST /api/listings   (multipart/form-data, images in the "images" field)
 exports.createListing = async (req, res) => {
+  if (req.body.campusId && req.body.campusId !== req.user.campusId) {
+    throw new AppError(403, 'You can only post listings on your verified campus.', 'FORBIDDEN');
+  }
   const fields = readFields(req.body, { requireAll: true });
   const images = await saveImages(req.files || []);
 

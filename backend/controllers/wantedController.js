@@ -20,11 +20,23 @@ const loadOwned = async (req) => {
   return item;
 };
 
-// GET /api/wanted   (public)
+// GET /api/wanted   (public for open campus posts; mine=true returns all statuses for the signed-in user)
 exports.getAllWanted = async (req, res) => {
-  const q = { campusId: req.query.campusId || req.user?.campusId || config.campusId, status: 'open' };
+  const q = { status: 'open' };
+  if (req.query.mine === 'true') {
+    if (!req.user) throw new AppError(401, 'Please log in to view your requests.', 'AUTH_REQUIRED');
+    q.user = req.user._id;
+    if (req.query.status && ['open', 'fulfilled', 'closed'].includes(req.query.status)) {
+      q.status = req.query.status;
+    } else if (req.query.status === 'done') {
+      q.status = { $in: ['fulfilled', 'closed'] };
+    } else {
+      delete q.status;
+    }
+  } else {
+    q.campusId = req.query.campusId || req.user?.campusId || config.campusId;
+  }
   if (req.query.category) q.category = String(req.query.category);
-  if (req.query.mine === 'true' && req.user) q.user = req.user._id;
   if (req.query.search) {
     const rx = new RegExp(escapeRegex(String(req.query.search).slice(0, 80)), 'i');
     q.$or = [{ title: rx }, { desc: rx }, { category: rx }];
@@ -45,6 +57,9 @@ exports.getWanted = async (req, res) => {
 // POST /api/wanted
 exports.createWanted = async (req, res) => {
   const b = req.body;
+  if (b.campusId && b.campusId !== req.user.campusId) {
+    throw new AppError(403, 'You can only post wanted requests on your verified campus.', 'FORBIDDEN');
+  }
   const title = text(b.title, 140);
   const budget = text(b.budget, 40);
   if (title.length < 3) throw bad('Please describe what you are looking for.');

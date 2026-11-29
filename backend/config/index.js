@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const { ALL_CAMPUS_DOMAINS } = require('./campuses');
 
 const list = (value, fallback = []) =>
   value ? value.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean) : fallback;
@@ -26,7 +27,7 @@ module.exports = {
   port,
   publicUrl: (process.env.PUBLIC_URL || `http://localhost:${port}`).replace(/\/$/, ''),
   campusId: process.env.CAMPUS_ID || 'gla',
-  allowedEmailDomains: list(process.env.ALLOWED_EMAIL_DOMAINS, ['gla.ac.in']),
+  allowedEmailDomains: list(process.env.ALLOWED_EMAIL_DOMAINS, ALL_CAMPUS_DOMAINS),
   jwt: { secret: jwtSecret, expiresIn: process.env.JWT_EXPIRES_IN || '7d' },
   smtp: {
     host: process.env.SMTP_HOST,

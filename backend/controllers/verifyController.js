@@ -34,22 +34,22 @@ exports.submitVerification = async (req, res, next) => {
     }
 
     const cleanEmail = academicEmail.trim().toLowerCase();
-    if (!cleanEmail.endsWith('.edu')) {
+    if (!/\.(edu|ac\.in|edu\.in|co\.in|in)$/i.test(cleanEmail)) {
       return res.status(400).json({
         success: false,
-        message: 'Verification requires a valid university .edu email address'
+        message: 'Verification requires a valid university email address'
       });
     }
 
     const verificationPayload = {
-      campus: campus || 'UC Berkeley – Main Campus',
+      campus: campus || 'GLA University, Mathura Campus',
       academicEmail: cleanEmail,
       studentType: studentType || 'Undergraduate',
-      idScanFileName: idScanFileName || 'cal1_front_scan_2025.png',
+      idScanFileName: idScanFileName || 'student_id_card.png',
       status: 'VERIFIED',
-      studentName: 'Alex Morgan',
-      studentId: '3034928190',
-      department: 'Haas School of Business',
+      studentName: 'Neha Singh',
+      studentId: '2215000412',
+      department: 'Computer Science & Engineering',
       expirationDate: 'MAY 2026',
       matriculated: true,
       trustScore: 99.4,

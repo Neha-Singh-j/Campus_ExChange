@@ -3,6 +3,7 @@ import { Search, Heart, MapPin, Loader2 } from 'lucide-react';
 import api from '../services/api';
 import { useCampus } from '../context/useCampus';
 import { formatMoney } from '../utils/format';
+import CampusAccessBanner from '../components/CampusAccessBanner';
 
 const CATEGORIES = [
   'Textbooks & Courseware',
@@ -16,7 +17,7 @@ const CONDITIONS = ['Brand New', 'Like New', 'Good', 'Fair (Usable)'];
 const FIELD = 'w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-blue-600 focus:outline-hidden';
 
 /** Real search over the campus's listings. Filtering happens on the server. */
-export default function AdvancedSearchPage({ onMakeOffer, onToggleWishlist, refreshKey }) {
+export default function AdvancedSearchPage({ onMakeOffer, onToggleWishlist, refreshKey, campusAccess }) {
   const { campus } = useCampus();
   const [filters, setFilters] = useState({ search: '', category: '', condition: '', minPrice: '', maxPrice: '', sort: '', status: '' });
   const [state, setState] = useState({ loading: true, error: '', data: [], total: 0 });
@@ -45,6 +46,7 @@ export default function AdvancedSearchPage({ onMakeOffer, onToggleWishlist, refr
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <CampusAccessBanner campusAccess={campusAccess} />
       <div>
         <h1 className="text-3xl font-black text-slate-900 tracking-tight">Advanced Search</h1>
         <p className="text-sm text-slate-600 mt-1">Search by title, course code or tag, then narrow down by category, condition and price.</p>

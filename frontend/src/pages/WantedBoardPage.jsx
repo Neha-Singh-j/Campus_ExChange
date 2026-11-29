@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useCampus } from '../context/useCampus';
 import api from '../services/api';
 import { formatMoney } from '../utils/format';
+import CampusAccessBanner from '../components/CampusAccessBanner';
 import {  
   PlusCircle, 
   Search,  
@@ -18,6 +19,7 @@ export default function WantedBoardPage({
   onOpenOfferModal,
   onSetWantedStatus,
   onDeleteWanted,
+  campusAccess,
 }) {
   const { campus } = useCampus();
   const [selectedCategory, setSelectedCategory] = useState('All Requests');
@@ -61,6 +63,7 @@ export default function WantedBoardPage({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-in fade-in duration-300">
+      <CampusAccessBanner campusAccess={campusAccess} />
       
       {/* Top micro metric strip */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs border-b border-slate-200 pb-4 text-slate-500">
@@ -189,7 +192,7 @@ export default function WantedBoardPage({
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className="font-bold text-xs text-slate-900">{req.user}</span>
-                      <span className="text-[9px] px-1 py-0.2 rounded bg-emerald-100 text-emerald-800 font-bold">.edu verified</span>
+                      <span className="text-[9px] px-1 py-0.2 rounded bg-emerald-100 text-emerald-800 font-bold">Campus verified</span>
                     </div>
                     <div className="text-[10px] text-slate-500">{req.standing}</div>
                   </div>
@@ -320,7 +323,7 @@ export default function WantedBoardPage({
             <p className="text-slate-500 text-xs leading-relaxed">
               Students who have the item in their closet or dorm room reply with photos, condition grades, and counter-offers via in-app chat.
             </p>
-            <div className="text-[11px] text-emerald-700 font-semibold pt-1">✓ Zero spam • .edu credentials verified</div>
+            <div className="text-[11px] text-emerald-700 font-semibold pt-1">✓ Zero spam • Campus email verified</div>
           </div>
 
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
@@ -329,7 +332,7 @@ export default function WantedBoardPage({
             </div>
             <h4 className="font-bold text-slate-900 text-sm">Meet safely on campus to swap</h4>
             <p className="text-slate-500 text-xs leading-relaxed">
-              Choose one of 14 official security-monitored trading hubs (Moffitt Library, MLK Union, Unit 1 Commons) to inspect and complete the exchange.
+              Choose one of the official security-monitored campus meetup spots ({campus.meetupSpots.slice(0, 3).join(', ')}) to inspect and complete the exchange.
             </p>
             <div className="text-[11px] text-slate-700 font-semibold pt-1">✓ Campus security monitored hubs</div>
           </div>

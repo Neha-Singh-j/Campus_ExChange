@@ -111,6 +111,7 @@ export default function PostItemModal({ isOpen, onClose, onSubmit, listing }) {
         data.append(k, v);
       }
     });
+    if (!editing) data.append('campusId', campus.id);
     files.forEach((f) => data.append('images', f));
     if (editing && removed.length) data.append('removeImages', JSON.stringify(removed));
 

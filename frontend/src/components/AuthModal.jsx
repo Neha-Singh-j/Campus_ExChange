@@ -60,7 +60,7 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'login', onAu
 
   const submitRegister = (e) => {
     e.preventDefault();
-    run(async () => finish(await api.register(form)));
+    run(async () => finish(await api.register({ ...form, campusId: campus.id })));
   };
 
   const title = { login: 'Welcome back', register: 'Join your campus marketplace' }[mode];

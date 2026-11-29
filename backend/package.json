@@ -9,13 +9,19 @@
     "seed:reset": "node utils/seed.js --reset",
     "test": "node test-api.js"
   },
-  "keywords": ["campus-exchange", "mvc", "rest-api", "express", "marketplace"],
+  "keywords": [
+    "campus-exchange",
+    "mvc",
+    "rest-api",
+    "express",
+    "marketplace"
+  ],
   "author": "Campus Exchange Team",
   "license": "ISC",
   "type": "commonjs",
   "description": "Campus Exchange - student peer marketplace REST API (Express + MongoDB)",
   "dependencies": {
-    "bcryptjs": "^3.0.2",
+    "bcryptjs": "^3.0.3",
     "cloudinary": "^2.7.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",

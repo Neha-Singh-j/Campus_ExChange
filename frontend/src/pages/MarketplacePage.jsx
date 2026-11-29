@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useCampus } from '../context/useCampus';
 import { formatMoney, initialsOf } from '../utils/format';
+import CampusAccessBanner from '../components/CampusAccessBanner';
 
 const CATS = [
   { id: 'all', label: 'All Items' },
@@ -157,7 +158,7 @@ function ListingCard({ item, index, currency, onToggleWishlist, onMakeOffer }) {
   );
 }
 
-export default function MarketplacePage({ listings, stats, loading, error, onRetry, onToggleWishlist, onMakeOffer, onPostItem, onNavigateToHubs }) {
+export default function MarketplacePage({ listings, stats, loading, error, onRetry, onToggleWishlist, onMakeOffer, onPostItem, onNavigateToHubs, campusAccess }) {
   const { campus } = useCampus();
   const [cat, setCat] = useState('all');
   const [sort, setSort] = useState('featured');
@@ -269,6 +270,7 @@ export default function MarketplacePage({ listings, stats, loading, error, onRet
       </div>
 
       <div className="content-col">
+        <CampusAccessBanner campusAccess={campusAccess} className="mt-4" />
         <div className="category-bar-wrap">
           <div className="category-bar">
             {CATS.map((c) => (

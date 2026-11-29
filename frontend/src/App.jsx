@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CampusProvider } from './context/CampusContext';
 import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './context/useAuth';
@@ -22,7 +22,7 @@ import AccountPage from './pages/AccountPage';
 const NEEDS_LOGIN = ['wishlist', 'account'];
 
 function AppShell() {
-  const { campus } = useCampus();
+  const { campus, campuses, selectCampus } = useCampus();
   const { user, loading: authLoading, isLoggedIn, logout, setUser } = useAuth();
 
   const [activeTab, setActiveTab] = useState('marketplace');
@@ -52,6 +52,12 @@ function AppShell() {
 
   const openAuth = useCallback((mode = 'login') => setAuth({ open: true, mode }), []);
   const bump = () => setDataVersion((v) => v + 1);
+
+  const userCampus = useMemo(
+    () => (user?.campusId ? campuses.find((c) => c.id === user.campusId) || { id: user.campusId, name: user.campusId, short: user.campusId } : null),
+    [user, campuses]
+  );
+  const isSameCampus = Boolean(isLoggedIn && user?.verified && user.campusId === campus.id);
 
   // ---- loaders ----------------------------------------------------------------
   const loadListings = useCallback(async () => {
@@ -114,6 +120,32 @@ function AppShell() {
     return fn(...args);
   };
 
+  /**
+   * Wraps buy / sell / wanted actions: anyone can browse all universities,
+   * but transacting requires verifying within that same campus.
+   */
+  const requireCampusVerified = (actionLabel, fn, getTargetCampusId) => (...args) => {
+    const targetId = getTargetCampusId ? getTargetCampusId(...args) : campus.id;
+    const targetCampus = campuses.find((c) => c.id === targetId) || campus;
+
+    if (!isLoggedIn) {
+      openAuth('register');
+      showNotification(`Verify with your ${targetCampus.short} email (@${targetCampus.domain}) to ${actionLabel}.`);
+      return undefined;
+    }
+    if (!user?.verified) {
+      showNotification('Please verify your institutional campus email before trading.');
+      return undefined;
+    }
+    if (user.campusId !== targetId) {
+      showNotification(
+        `You are verified at ${userCampus?.short || user.campusId}. Only verified ${targetCampus.short} students can ${actionLabel} here.`
+      );
+      return undefined;
+    }
+    return fn(...args);
+  };
+
   // ---- actions ------------------------------------------------------------------
   const handleToggleWishlist = requireLogin(async (id, force) => {
     const item = listings.find((l) => l.id === id);
@@ -129,7 +161,12 @@ function AppShell() {
     }
   });
 
-  const openPostModal = requireLogin((listing = null) => setPostModal({ open: true, listing }));
+  const openPostModal = (listing = null) => {
+    if (listing) {
+      return requireLogin(() => setPostModal({ open: true, listing }))();
+    }
+    return requireCampusVerified('sell items', () => setPostModal({ open: true, listing: null }))();
+  };
 
   const handleSubmitListing = async (formData) => {
     const editing = postModal.listing;
@@ -141,7 +178,11 @@ function AppShell() {
     return res;
   };
 
-  const openOfferModal = requireLogin((listing) => setOfferTarget(listing));
+  const openOfferModal = requireCampusVerified(
+    'make an offer',
+    (listing) => setOfferTarget(listing),
+    (listing) => listing?.campusId || campus.id
+  );
 
   const handleSendOffer = async (amount, message) => {
     await api.createOffer(offerTarget.id, amount, message);
@@ -149,23 +190,34 @@ function AppShell() {
     showNotification('Offer sent to the seller.');
   };
 
+  const openWantedModal = requireCampusVerified('post a wanted request', () => setIsWantedModalOpen(true));
+
+  const openWantedOfferModal = requireCampusVerified(
+    'reply with an offer',
+    (req) => setWantedOfferTarget(req),
+    (req) => req?.campusId || campus.id
+  );
+
   const handleAddWanted = async (payload) => {
-    await api.createWanted(payload);
+    await api.createWanted({ ...payload, campusId: campus.id });
     showNotification('Your request is live on the board.');
     loadWanted();
+    bump();
   };
 
   const handleSendWantedOffer = async (payload) => {
     await api.submitWantedOffer(wantedOfferTarget.id, payload);
     showNotification('Offer sent to the student.');
     loadWanted();
+    bump();
   };
 
   const handleWantedStatus = async (id, status) => {
     try {
       await api.setWantedStatus(id, status);
-      showNotification('Request updated.');
+      showNotification(status === 'fulfilled' ? 'Marked as completed.' : 'Request closed.');
       loadWanted();
+      bump();
     } catch (err) {
       showNotification(err.message);
     }
@@ -177,6 +229,7 @@ function AppShell() {
       await api.deleteWanted(id);
       showNotification('Request deleted.');
       loadWanted();
+      bump();
     } catch (err) {
       showNotification(err.message);
     }
@@ -187,6 +240,20 @@ function AppShell() {
     setActiveTab('marketplace');
     showNotification('You have been logged out.');
   };
+
+  const userCampusId = user?.campusId;
+  const campusAccess = useMemo(
+    () => ({
+      isLoggedIn,
+      isSameCampus,
+      userCampus,
+      onSwitchToMyCampus: () => {
+        if (userCampusId) selectCampus(userCampusId);
+      },
+      onVerifyCampus: () => openAuth('register'),
+    }),
+    [isLoggedIn, isSameCampus, userCampus, userCampusId, selectCampus, openAuth]
+  );
 
   const wishlistCount = listings.filter((l) => l.isWishlisted).length;
 
@@ -226,21 +293,28 @@ function AppShell() {
             onMakeOffer={openOfferModal}
             onPostItem={() => openPostModal()}
             onNavigateToHubs={() => goTo(isLoggedIn ? 'account' : 'marketplace')}
+            campusAccess={campusAccess}
           />
         )}
 
         {activeTab === 'wanted' && (
           <WantedBoardPage
             wantedRequests={wanted}
-            onOpenWantedModal={requireLogin(() => setIsWantedModalOpen(true))}
-            onOpenOfferModal={requireLogin((req) => setWantedOfferTarget(req))}
+            onOpenWantedModal={openWantedModal}
+            onOpenOfferModal={openWantedOfferModal}
             onSetWantedStatus={handleWantedStatus}
             onDeleteWanted={handleDeleteWanted}
+            campusAccess={campusAccess}
           />
         )}
 
         {activeTab === 'advanced-search' && (
-          <AdvancedSearchPage onMakeOffer={openOfferModal} onToggleWishlist={handleToggleWishlist} refreshKey={dataVersion} />
+          <AdvancedSearchPage
+            onMakeOffer={openOfferModal}
+            onToggleWishlist={handleToggleWishlist}
+            refreshKey={dataVersion}
+            campusAccess={campusAccess}
+          />
         )}
 
         {activeTab === 'wishlist' && isLoggedIn && (
@@ -250,13 +324,25 @@ function AppShell() {
         {activeTab === 'account' && isLoggedIn && (
           <AccountPage
             user={user}
+            userCampus={userCampus}
             onUserUpdated={setUser}
             onEditListing={(l) => openPostModal(l)}
-            onPostItem={() => openPostModal()}
+            onPostItem={() => {
+              if (user?.campusId && user.campusId !== campus.id) selectCampus(user.campusId);
+              setPostModal({ open: true, listing: null });
+            }}
+            onOpenWantedModal={() => {
+              if (user?.campusId && user.campusId !== campus.id) selectCampus(user.campusId);
+              setIsWantedModalOpen(true);
+            }}
             onListingsChanged={() => {
               loadListings();
               bump();
             }}
+            onToggleWishlist={handleToggleWishlist}
+            onMakeOffer={openOfferModal}
+            onSetWantedStatus={handleWantedStatus}
+            onDeleteWanted={handleDeleteWanted}
             onToast={showNotification}
             refreshKey={dataVersion}
           />

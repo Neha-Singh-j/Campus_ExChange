@@ -146,7 +146,7 @@ export default function SynopsisPage() {
                 <span>3. 24/7 CCTV Safe Meetup Hubs</span>
               </div>
               <p className="text-slate-600 text-[11px] leading-relaxed">
-                All handoffs are geofenced to officially designated campus safety zones (Moffitt Library 1st Floor, MLK Union Info Desk, Sproul Hall Blue Light Hub).
+                All handoffs are geofenced to officially designated campus safety zones (Central Library Desk, Main Gate Security Hub, Hostel Reception).
               </p>
             </div>
 

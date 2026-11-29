@@ -98,6 +98,7 @@ const serializeWanted = (w, opts = {}) => {
     activity: `${n} offer${n === 1 ? '' : 's'} received`,
     offersCount: n,
     status: w.status,
+    campusId: w.campusId,
     isOwner: Boolean(opts.viewer && ownerId && opts.viewer._id.toString() === ownerId),
     createdAt: w.createdAt,
   };

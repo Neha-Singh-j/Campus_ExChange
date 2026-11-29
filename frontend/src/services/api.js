@@ -120,6 +120,7 @@ export const api = {
 
   // ---- Wanted board ----
   getWanted: (params) => request(`/wanted${query(params)}`),
+  getMyWanted: (params = {}) => request(`/wanted${query({ ...params, mine: 'true' })}`),
   createWanted: (payload) => request('/wanted', { method: 'POST', json: payload }),
   submitWantedOffer: (id, payload) => request(`/wanted/${id}/offer`, { method: 'POST', json: payload }),
   getWantedOffers: (id) => request(`/wanted/${id}/offers`),

@@ -16,14 +16,14 @@ import {
 } from 'lucide-react';
 import { CURRENT_USER } from '../data/mockData';
 
-export default function VerificationPage({ selectedCampus, setSelectedCampus }) {
+export default function VerificationPage({ selectedCampus }) {
   // Form State
-  const [universityName, setUniversityName] = useState(selectedCampus.split('•')[0].trim());
-  const [rollNo, setRollNo] = useState('3034528190');
-  const [uniEmail, setUniEmail] = useState('alex.morgan@berkeley.edu');
-  const [personalEmail, setPersonalEmail] = useState('alex.morgan.personal@gmail.com');
-  const [contactNo, setContactNo] = useState('+1 (555) 234-5678');
-  const [department, setDepartment] = useState('Computer Science & Business');
+  const [universityName, setUniversityName] = useState((selectedCampus || 'GLA University, Mathura Campus').split('•')[0].trim());
+  const [rollNo, setRollNo] = useState('2215000412');
+  const [uniEmail, setUniEmail] = useState('neha@gla.ac.in');
+  const [personalEmail, setPersonalEmail] = useState('neha.personal@gmail.com');
+  const [contactNo, setContactNo] = useState('+91 9876543210');
+  const [department, setDepartment] = useState('Computer Science & Engineering');
   const [yearOfStudy, setYearOfStudy] = useState('3rd Year / Junior');
   const [uploadedFile, setUploadedFile] = useState('student_id_card.png');
 
@@ -154,7 +154,7 @@ export default function VerificationPage({ selectedCampus, setSelectedCampus }) 
               required
               value={universityName}
               onChange={(e) => setUniversityName(e.target.value)}
-              placeholder="e.g. UC Berkeley, Stanford University, State Technical Campus"
+              placeholder="e.g. Galgotias University Noida, GLA University Mathura, Chandigarh University, GL Bajaj"
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-hidden text-slate-900 font-medium"
             />
           </div>
@@ -206,7 +206,7 @@ export default function VerificationPage({ selectedCampus, setSelectedCampus }) 
                 required
                 value={uniEmail}
                 onChange={(e) => setUniEmail(e.target.value)}
-                placeholder="student@berkeley.edu or rollno@university.ac.in"
+                placeholder="student@gla.ac.in or rollno@galgotiasuniversity.edu.in"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-hidden text-slate-900 font-mono"
               />
               <span className="text-[10px] text-slate-400 mt-1 block">Verification links are sent to this address.</span>
