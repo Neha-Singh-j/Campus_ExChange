@@ -1,293 +1,67 @@
 # Campus Exchange
 
-### Smart Campus Resource Exchange & Reuse Platform
+A marketplace where verified students of one campus buy, sell, negotiate and request items
+(textbooks, calculators, lab gear, hostel items). React + Vite frontend, Express + MongoDB backend.
 
-Campus Exchange is a campus-focused marketplace that helps students buy,
-sell, exchange, or donate useful items within their university
-community. It is designed to make the exchange of academic, hostel, and
-placement-related essentials easier, more affordable, and more
-sustainable.
+## What is real now
 
-Unlike a general online marketplace, Campus Exchange focuses on a
-trusted campus ecosystem. Students can list items, discover relevant
-products, post what they are looking for, connect with other students,
-and make better buying decisions with intelligent price guidance.
+| Feature | How it works |
+|---|---|
+| Accounts | Register / login with **JWT** (7 days) and **bcrypt** password hashing |
+| Campus-only sign-up | Only emails ending in `ALLOWED_EMAIL_DOMAINS` (default `gla.ac.in`, subdomains allowed) can register |
+| No email code | Sign-up is just name, campus email and password - there is **no OTP / email verification**. The domain is only checked by its text, so the app cannot prove someone owns that address |
+| Ownership | Every listing, offer, wishlist item and watchlist belongs to a user. Only the seller can edit / delete / change status of a listing |
+| Photos | Up to 5 per listing (JPG/PNG/WebP, 5 MB each, real file type checked). **Cloudinary** if configured, otherwise `backend/uploads/` |
+| Offers | Buyer offers, seller accepts / declines / **counters**, either side can counter back (max 8 rounds). Accepting reserves the item atomically; seller marks it sold after hand-off; either side can cancel an agreed deal |
+| Wanted board | Requests and offers are tied to users; owners can see offers, mark fulfilled, delete |
+| Wishlist + course watchlists | Per user. A new listing matching a watchlist (course code in the title / course field, price under your limit) emails you |
+| No mock data | The frontend reads everything from the API. Empty database = empty (honest) pages |
 
-------------------------------------------------------------------------
+## Run it
 
-## Key Features
+You need **Node 20+** and **MongoDB** (local, or a free MongoDB Atlas connection string).
 
-### 1. Student Authentication
+```bash
+# 1) Backend
+cd backend
+cp .env.example .env        # then edit it (see below)
+npm install
+npm run seed                # optional demo students + listings (password Demo@12345)
+npm start                   # http://localhost:5000/api/health
 
--   Secure registration and login.
--   JWT-based authentication.
--   Password hashing using bcrypt.
--   Email OTP verification for account verification.
-
-### 2. Campus Marketplace
-
--   Create, update, and delete item listings.
--   Browse items listed by other students.
--   View item details, images, condition, and expected price.
--   Organize listings into relevant categories such as books,
-    electronics, hostel essentials, and placement resources.
-
-### 3. Search and Discovery
-
--   Search listings by title or keywords.
--   Filter items by category, price, and condition.
--   Explore relevant listings through a student-friendly interface.
-
-### 4. Wanted Posts and Smart Matching
-
--   Publish a wanted post when a required item is not currently listed.
--   Allow other students to discover requests and respond with suitable
-    listings.
--   Support matching between a student's requirement and available
-    marketplace items.
-
-### 5. Offers and Negotiation
-
--   Send offers for listed items.
--   Allow sellers to review and respond to offers.
--   Help buyers and sellers reach a mutually acceptable price.
-
-### 6. Wishlist
-
--   Save interesting listings for later.
--   Quickly revisit shortlisted items.
-
-### 7. Intelligent Price Guidance
-
--   Provide indicative price suggestions to help students estimate a
-    reasonable resale price.
--   Use item-related information and available listing data as inputs
-    for future machine-learning enhancements.
--   Price guidance is intended to support decisions; the final price
-    remains between the buyer and seller.
-
-### 8. Move-Out and Reuse
-
--   Support the exchange or donation of items students no longer need.
--   Encourage reuse of books, furniture, appliances, and other campus
-    essentials.
--   Help reduce waste at the end of a semester or academic year.
-
-### 9. Admin and Resource Management
-
--   Provide administrative oversight of users and listings.
--   Support moderation of inappropriate or misleading content.
--   Offer a foundation for campus resource information and platform
-    analytics.
-
-### 10. Real-Time Communication
-
--   The planned architecture supports real-time buyer-seller
-    communication using Socket.IO.
--   Advanced communication features can be introduced incrementally
-    after the core marketplace workflow is stable.
-
-------------------------------------------------------------------------
-
-## Technology Stack
-
-  Layer                     Technologies
-  ------------------------- ----------------------------------------------
-  Frontend                  React.js, Vite, Tailwind CSS
-  Backend                   Node.js, Express.js
-  Database                  **MongoDB**, MongoDB Atlas
-  ODM                       Mongoose
-  Authentication            JWT, bcrypt
-  Real-time communication   Socket.IO
-  Image storage             Cloudinary
-  Email verification        Nodemailer, OTP
-  AI/ML service             Python, FastAPI, Pandas, NumPy, scikit-learn
-  API testing               Postman
-  Version control           Git, GitHub
-  Deployment                Vercel (frontend), Render (backend)
-
-> **Database note:** Campus Exchange uses MongoDB as its database, with
-> Mongoose for data modelling and database operations. MySQL is not
-> used.
-
-------------------------------------------------------------------------
-
-## System Architecture
-
-Campus Exchange follows a modular full-stack architecture:
-
-1.  **Frontend:** The React application provides the student and
-    administrator interfaces.
-2.  **Backend API:** The Node.js and Express.js server handles
-    authentication, listings, wanted posts, offers, wishlists, and
-    administrative operations.
-3.  **Database:** MongoDB stores application data such as users,
-    listings, requests, offers, and related records.
-4.  **Media Storage:** Cloudinary stores listing images and returns
-    image URLs for use in the application.
-5.  **Email Service:** Nodemailer supports email-based OTP verification.
-6.  **AI/ML Service:** A separate Python FastAPI service is planned for
-    intelligent price guidance and other data-driven features.
-7.  **Real-Time Layer:** Socket.IO can support live communication and
-    updates between users.
-
-``` text
-                 ┌──────────────────────────┐
-                 │       React + Vite       │
-                 │     Tailwind CSS UI      │
-                 └────────────┬─────────────┘
-                              │ HTTP / API
-                 ┌────────────▼─────────────┐
-                 │     Node.js + Express    │
-                 │       Backend API        │
-                 └──────┬──────┬──────┬─────┘
-                        │      │      │
-             ┌──────────┘      │      └────────────┐
-             │                 │                   │
-   ┌─────────▼────────┐ ┌──────▼────────┐ ┌────────▼─────────┐
-   │ MongoDB Atlas    │ │  Cloudinary   │ │ Python FastAPI   │
-   │ + Mongoose       │ │ Image Storage │ │ AI/ML Service    │
-   └──────────────────┘ └───────────────┘ └──────────────────┘
-
-                  ┌─────────────────────┐
-                  │ Socket.IO / Email   │
-                  │ Real-time / Nodemailer│
-                  └─────────────────────┘
+# 2) Frontend (new terminal)
+cd frontend
+cp .env.example .env
+npm install
+npm run dev                 # http://localhost:5173
 ```
 
-------------------------------------------------------------------------
+### Settings that matter (`backend/.env`)
 
-## Getting Started
+- `MONGODB_URI` - your database (the server stops with a clear message if it cannot connect).
+- `ALLOWED_EMAIL_DOMAINS` - your university's email domain.
+- `JWT_SECRET` - **required in production**. Generate: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
+- Email is **optional** and only used for offer / watchlist notifications. For real emails set `BREVO_API_KEY` + `BREVO_SENDER_EMAIL` (free Brevo account) or the `SMTP_*` values; with neither, emails are just printed in the backend console.
+- Photos: set `CLOUDINARY_URL` (or the 3 `CLOUDINARY_*` values) for cloud storage.
 
-Follow these steps to run the project locally.
+### Demo accounts (after `npm run seed`)
 
-### Prerequisites
+`aarav@demo.gla.ac.in`, `diya@demo.gla.ac.in`, `rohan@demo.gla.ac.in` - password `Demo@12345`.
+`npm run seed:reset` removes demo data again. These addresses are not real mailboxes.
 
-Install the following tools:
+### Tests
 
--   Node.js (LTS version recommended)
--   npm
--   MongoDB Atlas account or a local MongoDB instance
--   Git
+With the backend running: `cd backend && npm test` runs an end-to-end check of sign-up
+rules, ownership, uploads, wishlist and the full offer -> counter -> accept -> sold flow.
 
+## Make it your own campus
 
-## Environment Variables
+1. `frontend/src/data/campuses.js` - name, email domain, currency, **real meetup spots** (current ones are placeholders).
+2. `backend/.env` - `CAMPUS_ID`, `ALLOWED_EMAIL_DOMAINS`.
+3. `backend/utils/seed.js` - demo data (placeholders to edit).
 
-Never commit real credentials, database passwords, JWT secrets, or API
-keys to GitHub. Keep them in local `.env` files and add those files to
-`.gitignore`.
+## Not built yet
 
-Provide a `.env.example` file containing placeholder values so other
-contributors can configure the application safely.
-
-------------------------------------------------------------------------
-
-## Suggested Project Structure
-
-The exact structure may differ as development progresses. A suggested
-organization is:
-
-``` text
-campus-exchange/
-│
-├── frontend/
-│   ├── public/
-│   └── src/
-│       ├── components/
-│       ├── pages/
-│       ├── services/
-│       ├── context/
-│       └── assets/
-│
-├── backend/
-│   ├── config/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
-│   ├── utils/
-│   └── server.js
-│
-├── ai-service/
-│   ├── models/
-│   ├── services/
-│   ├── main.py
-│   └── requirements.txt
-│
-├── .gitignore
-└── README.md
-```
-
-------------------------------------------------------------------------
-
-## Development Roadmap
-
-  Phase     Work
-  --------- ------------------------------------------------------
-  Phase 1   Requirement analysis, UI planning, and project setup
-  Phase 2   Authentication and user profile management
-  Phase 3   Marketplace listings, categories, and item details
-  Phase 4   Search, filters, wanted posts, and matching
-  Phase 5   Offers, wishlist, and price guidance
-  Phase 6   Admin features, testing, and deployment
-  Phase 7   Incremental AI/ML and real-time feature enhancements
-
-------------------------------------------------------------------------
-
-## Security and Privacy
-
--   Store passwords as secure hashes; never store plain-text passwords.
--   Protect private routes with JWT authentication.
--   Validate and sanitize incoming data on the server.
--   Keep secrets and API credentials in environment variables.
--   Restrict administrative actions to authorized users.
--   Do not expose private user information in public listing responses.
-
-------------------------------------------------------------------------
-
-## Sustainability and Impact
-
-Campus Exchange encourages a reuse-oriented campus culture by making it
-easier for students to pass on useful items instead of discarding them.
-It can reduce unnecessary spending, improve access to affordable
-academic and hostel essentials, and support a more connected student
-community.
-
-------------------------------------------------------------------------
-
-## Future Enhancements
-
--   Improved recommendation and item-matching algorithms.
--   More advanced ML-based resale price estimation.
--   QR-based item handover or verification.
--   Enhanced real-time chat and notifications.
--   Additional campus resource-sharing workflows.
--   Expanded analytics for administrators.
-
-------------------------------------------------------------------------
-
-## Team
-
-Developed as a **B.Tech. Computer Science and Engineering final-year
-major project**.
-
-**Project:** Campus Exchange --- Smart Campus Resource Exchange & Reuse
-Platform\
-**Institution:** GLA University, Mathura\
-**Team Size:** 5 members (Neha Singh, Pavitra Malhotra, Shristi, Vanisha Mittal(Group Lead), Yati)
-
-------------------------------------------------------------------------
-
-## Contribution
-
-Contributions from team members and suggestions for improving the
-platform are welcome. For major changes, discuss the proposed feature
-with the project team before submitting a pull request.
-
-------------------------------------------------------------------------
-
-## License
-
-This project is developed for academic purposes. Add a suitable
-open-source license only if the project team intends to distribute the
-code under those terms.
+Real-time chat, in-app notifications (emails only), forgot-password, admin panel, reviews/ratings,
+price-suggestion ML service, move-out bundles (removed - it was a mock page; see `_removed/README.md`).
+The Synopsis page text is the original project document and still describes the planned scope.
