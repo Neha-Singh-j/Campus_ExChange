@@ -54,7 +54,7 @@ export default function MoveOutBundlesPage({ onTriggerEscrow, onOpenPostModal })
       <div className="bg-amber-500 text-slate-950 font-bold text-xs py-2 px-4 text-center flex flex-wrap items-center justify-center gap-3">
         <span className="flex items-center gap-1.5">
           <Truck className="w-4 h-4" />
-          <span>Campus Safe Move Alert: Free moving dolly loans active at MLK Student Union & Unit 1 Commons</span>
+          <span>Campus Safe Move Alert: Free moving trolley loans active at Central Library &amp; Hostel Commons</span>
         </span>
         <span className="hidden md:inline">|</span>
         <span>May 10 - 22 Final Clearance Phase</span>
@@ -77,7 +77,7 @@ export default function MoveOutBundlesPage({ onTriggerEscrow, onOpenPostModal })
             <div className="lg:col-span-7 space-y-4">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-bold">
                 <GraduationCap className="w-4 h-4" />
-                <span>UC BERKELEY CLASS OF 2026 CLEARANCE</span>
+                <span>CAMPUS CLASS OF 2026 CLEARANCE</span>
               </div>
 
               <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
@@ -169,7 +169,7 @@ export default function MoveOutBundlesPage({ onTriggerEscrow, onOpenPostModal })
                 <div className="pt-2 border-t border-white/15 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-1.5 text-emerald-400 font-semibold text-[11px]">
                     <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span>Unit 2 Towle Loading Zone</span>
+                    <span>North Campus Hostel Loading Zone</span>
                   </div>
                   <span className="text-slate-300 text-[11px]">Escrow Hold Enabled</span>
                 </div>
@@ -304,7 +304,7 @@ export default function MoveOutBundlesPage({ onTriggerEscrow, onOpenPostModal })
             <span className="text-[10px] uppercase font-bold tracking-widest text-emerald-700">CAMPUS LOGISTICS PARTNERSHIP</span>
             <h3 className="text-2xl font-black text-slate-900">How Move-Out Bundles Work On Campus</h3>
             <p className="text-slate-500 text-xs max-w-lg mx-auto">
-              Coordinated with UC Berkeley Residential Facilities to ensure safe physical handoffs, secure escrow payments, and zero dumpster overflow.
+              Coordinated with University Residential Facilities to ensure safe physical handoffs, secure escrow payments, and zero hostel clutter.
             </p>
           </div>
 
@@ -313,9 +313,9 @@ export default function MoveOutBundlesPage({ onTriggerEscrow, onOpenPostModal })
               <div className="p-2 bg-blue-50 text-blue-700 rounded-xl w-fit">
                 <MapPin className="w-5 h-5" />
               </div>
-              <h4 className="font-bold text-slate-900 text-sm">Designated Drop-Off Loading Docks</h4>
+              <h4 className="font-bold text-slate-900 text-sm">Designated Drop-Off Loading Zones</h4>
               <p className="text-slate-500 text-xs leading-relaxed">
-                Every residence hall (Unit 1, 2, 3, Foothill, & Clark Kerr) has 3 reserved campus-escort 30-minute pickup spots with security oversight.
+                Every campus hostel block has reserved 30-minute pickup spots near the reception gate with security oversight.
               </p>
               <div className="text-[10px] text-blue-700 font-bold">✓ Active 8AM - 8PM Daily</div>
             </div>
@@ -324,11 +324,11 @@ export default function MoveOutBundlesPage({ onTriggerEscrow, onOpenPostModal })
               <div className="p-2 bg-emerald-50 text-emerald-700 rounded-xl w-fit">
                 <Truck className="w-5 h-5" />
               </div>
-              <h4 className="font-bold text-slate-900 text-sm">Free Dolly & Hand Truck Loans</h4>
+              <h4 className="font-bold text-slate-900 text-sm">Free Trolley &amp; Hand Cart Loans</h4>
               <p className="text-slate-500 text-xs leading-relaxed">
-                Flash your student Cal 1 ID at MLK Student Union front desk for a complimentary 2-hour heavy dolly rental to move appliances.
+                Show your student ID at the Hostel Warden or Student Union desk for a complimentary 2-hour trolley loan to move coolers and trunks.
               </p>
-              <div className="text-[10px] text-emerald-700 font-bold">✓ $0 Deposit for .edu accounts</div>
+              <div className="text-[10px] text-emerald-700 font-bold">✓ ₹0 Deposit for verified accounts</div>
             </div>
 
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">

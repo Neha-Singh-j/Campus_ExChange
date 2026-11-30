@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CAMPUSES, makeCustomCampus } from '../data/campuses';
+import { CAMPUSES, DEFAULT_CAMPUS_ID, makeCustomCampus } from '../data/campuses';
 import { CampusContext } from './useCampus';
 
 const ID_KEY = 'campuszon.campusId';
@@ -18,33 +18,32 @@ export function CampusProvider({ children }) {
   const [customCampuses, setCustomCampuses] = useState(() => readJSON(CUSTOM_KEY, []));
   const [campusId, setCampusId] = useState(() => {
     try {
-      return localStorage.getItem(ID_KEY) || 'berkeley';
+      return localStorage.getItem(ID_KEY) || DEFAULT_CAMPUS_ID;
     } catch {
-      return 'berkeley';
+      return DEFAULT_CAMPUS_ID;
     }
   });
 
   const campuses = useMemo(() => [...CAMPUSES, ...customCampuses], [customCampuses]);
-  const campus = campuses.find((x) => x.id === campusId) ?? CAMPUSES[0];
+  const campus = campuses.find((c) => c.id === campusId) ?? CAMPUSES[0];
 
   useEffect(() => {
     try {
       localStorage.setItem(ID_KEY, campus.id);
       localStorage.setItem(CUSTOM_KEY, JSON.stringify(customCampuses));
     } catch {
-      /* storage unavailable — selection just won't persist */
+      /* storage unavailable - selection just won't persist */
     }
   }, [campus.id, customCampuses]);
 
-  // Keep the browser tab title in sync with the active campus.
   useEffect(() => {
-    document.title = `CampusZon • ${campus.name}`;
+    document.title = `Campus Exchange • ${campus.name}`;
   }, [campus.name]);
 
   const selectCampus = useCallback(
     (idOrLabelOrName) => {
       const hit = campuses.find(
-        (x) => x.id === idOrLabelOrName || x.label === idOrLabelOrName || x.name === idOrLabelOrName
+        (c) => c.id === idOrLabelOrName || c.label === idOrLabelOrName || c.name === idOrLabelOrName
       );
       if (hit) setCampusId(hit.id);
     },
@@ -53,7 +52,7 @@ export function CampusProvider({ children }) {
 
   const addCustomCampus = useCallback((name) => {
     const created = makeCustomCampus(name);
-    setCustomCampuses((prev) => (prev.some((x) => x.id === created.id) ? prev : [...prev, created]));
+    setCustomCampuses((prev) => (prev.some((c) => c.id === created.id) ? prev : [...prev, created]));
     setCampusId(created.id);
     return created;
   }, []);

@@ -1,322 +1,376 @@
-import { useEffect, useRef, useState } from 'react';
-import Navbar from './components/Navbar';
-import Footer from './components/Footer';
-import MarketplacePage from './pages/MarketplacePage';
-import VerificationPage from './pages/VerificationPage';
-import WantedBoardPage from './pages/WantedBoardPage';
-import AdvancedSearchPage from './pages/AdvancedSearchPage';
-import WishlistPage from './pages/WishlistPage';
-import MoveOutBundlesPage from './pages/MoveOutBundlesPage';
-import SynopsisPage from './pages/SynopsisPage';
-
-import PostItemModal from './components/PostItemModal';
-import PostWantedModal from './components/PostWantedModal';
-import OfferModal from './components/OfferModal';
-import ChatDrawer from './components/ChatDrawer';
-import EscrowModal from './components/EscrowModal';
-
-import { INITIAL_LISTINGS, WANTED_REQUESTS } from './data/mockData';
-import { localizeData } from './data/campuses';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CampusProvider } from './context/CampusContext';
+import { AuthProvider } from './context/AuthContext';
+import { useAuth } from './context/useAuth';
 import { useCampus } from './context/useCampus';
 import api from './services/api';
 
-// Module-level cache (not a ref), so it is safe to call during render.
-const seedCache = new Map();
-function getSeed(c) {
-  if (!seedCache.has(c.id)) {
-    seedCache.set(c.id, {
-      listings: localizeData(INITIAL_LISTINGS, c),
-      wanted: localizeData(WANTED_REQUESTS, c),
-    });
-  }
-  return seedCache.get(c.id);
-}
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import AuthModal from './components/AuthModal';
+import PostItemModal from './components/PostItemModal';
+import MakeOfferModal from './components/MakeOfferModal';
+import PostWantedModal from './components/PostWantedModal';
+import OfferModal from './components/OfferModal';
+
+import MarketplacePage from './pages/MarketplacePage';
+import WantedBoardPage from './pages/WantedBoardPage';
+import AdvancedSearchPage from './pages/AdvancedSearchPage';
+import WishlistPage from './pages/WishlistPage';
+import AccountPage from './pages/AccountPage';
+
+const NEEDS_LOGIN = ['wishlist', 'account'];
 
 function AppShell() {
-  const { campus, selectCampus } = useCampus();
+  const { campus, campuses, selectCampus } = useCampus();
+  const { user, loading: authLoading, isLoggedIn, logout, setUser } = useAuth();
 
   const [activeTab, setActiveTab] = useState('marketplace');
 
-  // ---- Per-campus data -----------------------------------------------------
-  // Each campus gets its own listings + wanted board. The first time a campus is
-  // opened, the Berkeley mock data is localized to it (landmarks, domain, names).
-  // Edits (wishlist hearts, new posts) are kept separately per campus and synced to backend.
-  const [store, setStore] = useState({}); // { [campusId]: { listings, wanted } }
+  // ---- data from the backend ----------------------------------------------
+  const [listings, setListings] = useState([]);
+  const [stats, setStats] = useState(null);
+  const [listingsState, setListingsState] = useState({ loading: true, error: '' });
+  const [wanted, setWanted] = useState([]);
+  const [dataVersion, setDataVersion] = useState(0); // bump to make child pages refetch
 
-  const current = store[campus.id] ?? getSeed(campus);
-  const listings = current.listings;
-  const wantedRequests = current.wanted;
+  // ---- dialogs ---------------------------------------------------------------
+  const [auth, setAuth] = useState({ open: false, mode: 'login' });
+  const [postModal, setPostModal] = useState({ open: false, listing: null });
+  const [offerTarget, setOfferTarget] = useState(null); // listing being offered on
+  const [isWantedModalOpen, setIsWantedModalOpen] = useState(false);
+  const [wantedOfferTarget, setWantedOfferTarget] = useState(null);
 
-  // Load persisted listings and wanted items from the backend database on initial mount & campus switch
+  // ---- toast -----------------------------------------------------------------
+  const [toast, setToast] = useState(null);
+  const showNotification = useCallback((msg) => setToast({ msg, id: Date.now() }), []);
   useEffect(() => {
-    let isMounted = true;
-    const fetchPersistedData = async () => {
-      try {
-        const [listingsRes, wantedRes] = await Promise.allSettled([
-          api.getListings({ campusId: campus.id }),
-          api.getWanted({ campusId: campus.id }),
-        ]);
+    if (!toast) return undefined;
+    const timer = setTimeout(() => setToast(null), 3800);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
-        if (!isMounted) return;
+  const openAuth = useCallback((mode = 'login') => setAuth({ open: true, mode }), []);
+  const bump = () => setDataVersion((v) => v + 1);
 
-        let backendListings = null;
-        if (listingsRes.status === 'fulfilled' && Array.isArray(listingsRes.value?.data) && listingsRes.value.data.length > 0) {
-          backendListings = listingsRes.value.data.map((item) => ({
-            ...item,
-            id: item.id || item._id,
-            meetupLocation: item.meetupLocation || item.loc || 'Moffitt Library North Steps',
-            category: item.category || item.cat || 'Textbooks & Courseware',
-            originalPrice: item.originalPrice || item.origPrice || Math.round((item.price || 40) * 1.6),
-            isWishlisted: Boolean(item.isWishlisted),
-            seller: {
-              name: item.seller?.name || 'Alex Morgan',
-              role: item.seller?.role || `${item.seller?.cls || 'Jr'} • ${item.seller?.hub || 'Main Campus'}`,
-              avatar: item.seller?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80',
-              rating: item.seller?.rating || 4.9,
-              verified: item.seller?.verified !== undefined ? item.seller.verified : true,
-            },
-          }));
-        }
+  const userCampus = useMemo(
+    () => (user?.campusId ? campuses.find((c) => c.id === user.campusId) || { id: user.campusId, name: user.campusId, short: user.campusId } : null),
+    [user, campuses]
+  );
+  const isSameCampus = Boolean(isLoggedIn && user?.verified && user.campusId === campus.id);
 
-        let backendWanted = null;
-        if (wantedRes.status === 'fulfilled' && Array.isArray(wantedRes.value?.data) && wantedRes.value.data.length > 0) {
-          backendWanted = wantedRes.value.data.map((w) => ({
-            ...w,
-            id: w.id || w._id,
-          }));
-        }
-
-        if (backendListings || backendWanted) {
-          setStore((prev) => {
-            const base = prev[campus.id] ?? getSeed(campus);
-            return {
-              ...prev,
-              [campus.id]: {
-                listings: backendListings || base.listings,
-                wanted: backendWanted || base.wanted,
-              },
-            };
-          });
-        }
-      } catch (err) {
-        console.warn('Backend initial fetch fallback:', err);
-      }
-    };
-
-    fetchPersistedData();
-    return () => {
-      isMounted = false;
-    };
+  // ---- loaders ----------------------------------------------------------------
+  const loadListings = useCallback(async () => {
+    try {
+      const [l, s] = await Promise.all([
+        api.getListings({ campusId: campus.id, limit: 100 }),
+        api.getListingStats({ campusId: campus.id }),
+      ]);
+      setListings(l.data);
+      setStats(s.data);
+      setListingsState({ loading: false, error: '' });
+    } catch (err) {
+      setListingsState({ loading: false, error: err.message });
+    }
   }, [campus.id]);
 
-  const patchCampus = (key, next) =>
-    setStore((prev) => {
-      const base = prev[campus.id] ?? getSeed(campus);
-      return { ...prev, [campus.id]: { ...base, [key]: typeof next === 'function' ? next(base[key]) : next } };
-    });
-
-  // ---- Modals / drawers ----------------------------------------------------
-  const [isPostModalOpen, setIsPostModalOpen] = useState(false);
-  const [isWantedModalOpen, setIsWantedModalOpen] = useState(false);
-  const [isOfferModalOpen, setIsOfferModalOpen] = useState(false);
-  const [selectedWantedRequest, setSelectedWantedRequest] = useState(null);
-
-  const [isChatOpen, setIsChatOpen] = useState(false);
-  const [chatTargetItem, setChatTargetItem] = useState(null);
-  const [isEscrowOpen, setIsEscrowOpen] = useState(false);
-  const [escrowTargetItem, setEscrowTargetItem] = useState(null);
-
-  // ---- Toast ---------------------------------------------------------------
-  const [notificationMessage, setNotificationMessage] = useState(null);
-  const toastTimer = useRef(null);
-  const showNotification = (msg) => {
-    setNotificationMessage(msg);
-    clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setNotificationMessage(null), 3500);
-  };
-
-  // ---- Handlers ------------------------------------------------------------
-  const handleToggleWishlist = async (id) => {
-    const item = listings.find((l) => l.id === id || l._id === id);
-    if (!item) return;
-    const nextState = !item.isWishlisted;
-    patchCampus('listings', (prev) =>
-      prev.map((l) => (l.id === id || l._id === id ? { ...l, isWishlisted: nextState } : l))
-    );
-    showNotification(nextState ? `Added "${item.title}" to your Wishlist!` : 'Removed from Wishlist.');
+  const loadWanted = useCallback(async () => {
     try {
-      await api.toggleWishlist(id, nextState);
+      const res = await api.getWanted({ campusId: campus.id });
+      setWanted(res.data);
     } catch (err) {
-      console.warn('Backend wishlist sync:', err.message);
+      console.warn('Could not load wanted requests:', err.message);
     }
-  };
+  }, [campus.id]);
 
-  const handleAddItem = async (newItem) => {
-    const itemWithCampus = { ...newItem, campusId: campus.id };
-    patchCampus('listings', (prev) => [itemWithCampus, ...prev]);
-    showNotification(`Item "${newItem.title}" posted at ${campus.short}!`);
-    try {
-      const response = await api.createListing(itemWithCampus);
-      if (response?.data) {
-        const savedId = response.data.id || response.data._id;
-        patchCampus('listings', (prev) =>
-          prev.map((l) => (l.id === newItem.id ? { ...l, id: savedId, _id: response.data._id } : l))
-        );
+  // Reload when the signed-in user changes so isWishlisted / isOwner are correct.
+  const userId = user?.id;
+  useEffect(() => {
+    if (authLoading) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount; state is set after the await
+    loadListings();
+    loadWanted();
+  }, [authLoading, userId, loadListings, loadWanted]);
+
+  // Pages that need an account fall back to the marketplace when logged out.
+  const goTo = useCallback(
+    (tab) => {
+      if (NEEDS_LOGIN.includes(tab) && !isLoggedIn) {
+        openAuth('login');
+        showNotification('Please log in with your campus email to continue.');
+        return;
       }
-    } catch (err) {
-      console.warn('Backend listing sync:', err.message);
+      setActiveTab(tab);
+    },
+    [isLoggedIn, openAuth, showNotification]
+  );
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- redirect away from pages that need an account
+    if (!authLoading && !isLoggedIn && NEEDS_LOGIN.includes(activeTab)) setActiveTab('marketplace');
+  }, [authLoading, isLoggedIn, activeTab]);
+
+  /** Wraps an action that needs a signed-in user: opens the login dialog instead when logged out. */
+  const requireLogin = (fn) => (...args) => {
+    if (!isLoggedIn) {
+      openAuth('login');
+      showNotification('Please log in with your campus email to continue.');
+      return undefined;
     }
+    return fn(...args);
   };
 
-  const handleAddWanted = async (newWanted) => {
-    patchCampus('wanted', (prev) => [{ ...newWanted, campusId: campus.id }, ...prev]);
-    showNotification(`Wanted request posted to ${campus.short} peers!`);
+  /**
+   * Wraps buy / sell / wanted actions: anyone can browse all universities,
+   * but transacting requires verifying within that same campus.
+   */
+  const requireCampusVerified = (actionLabel, fn, getTargetCampusId) => (...args) => {
+    const targetId = getTargetCampusId ? getTargetCampusId(...args) : campus.id;
+    const targetCampus = campuses.find((c) => c.id === targetId) || campus;
+
+    if (!isLoggedIn) {
+      openAuth('register');
+      showNotification(`Verify with your ${targetCampus.short} email (@${targetCampus.domain}) to ${actionLabel}.`);
+      return undefined;
+    }
+    if (!user?.verified) {
+      showNotification('Please verify your institutional campus email before trading.');
+      return undefined;
+    }
+    if (user.campusId !== targetId) {
+      showNotification(
+        `You are verified at ${userCampus?.short || user.campusId}. Only verified ${targetCampus.short} students can ${actionLabel} here.`
+      );
+      return undefined;
+    }
+    return fn(...args);
+  };
+
+  // ---- actions ------------------------------------------------------------------
+  const handleToggleWishlist = requireLogin(async (id, force) => {
+    const item = listings.find((l) => l.id === id);
+    const next = typeof force === 'boolean' ? force : !item?.isWishlisted;
+    setListings((prev) => prev.map((l) => (l.id === id ? { ...l, isWishlisted: next } : l)));
     try {
-      await api.createWanted(newWanted);
+      await (next ? api.addToWishlist(id) : api.removeFromWishlist(id));
+      showNotification(next ? 'Saved to your wishlist.' : 'Removed from your wishlist.');
+      bump();
     } catch (err) {
-      console.warn('Backend wanted sync:', err.message);
+      setListings((prev) => prev.map((l) => (l.id === id ? { ...l, isWishlisted: !next } : l)));
+      showNotification(err.message);
+    }
+  });
+
+  const openPostModal = (listing = null) => {
+    if (listing) {
+      return requireLogin(() => setPostModal({ open: true, listing }))();
+    }
+    return requireCampusVerified('sell items', () => setPostModal({ open: true, listing: null }))();
+  };
+
+  const handleSubmitListing = async (formData) => {
+    const editing = postModal.listing;
+    const res = editing ? await api.updateListing(editing.id, formData) : await api.createListing(formData);
+    setPostModal({ open: false, listing: null });
+    showNotification(editing ? 'Listing updated.' : 'Your item is now listed!');
+    await loadListings();
+    bump();
+    return res;
+  };
+
+  const openOfferModal = requireCampusVerified(
+    'make an offer',
+    (listing) => setOfferTarget(listing),
+    (listing) => listing?.campusId || campus.id
+  );
+
+  const handleSendOffer = async (amount, message) => {
+    await api.createOffer(offerTarget.id, amount, message);
+    setOfferTarget(null);
+    showNotification('Offer sent to the seller.');
+  };
+
+  const openWantedModal = requireCampusVerified('post a wanted request', () => setIsWantedModalOpen(true));
+
+  const openWantedOfferModal = requireCampusVerified(
+    'reply with an offer',
+    (req) => setWantedOfferTarget(req),
+    (req) => req?.campusId || campus.id
+  );
+
+  const handleAddWanted = async (payload) => {
+    await api.createWanted({ ...payload, campusId: campus.id });
+    showNotification('Your request is live on the board.');
+    loadWanted();
+    bump();
+  };
+
+  const handleSendWantedOffer = async (payload) => {
+    await api.submitWantedOffer(wantedOfferTarget.id, payload);
+    showNotification('Offer sent to the student.');
+    loadWanted();
+    bump();
+  };
+
+  const handleWantedStatus = async (id, status) => {
+    try {
+      await api.setWantedStatus(id, status);
+      showNotification(status === 'fulfilled' ? 'Marked as completed.' : 'Request closed.');
+      loadWanted();
+      bump();
+    } catch (err) {
+      showNotification(err.message);
     }
   };
 
-  const handleOpenChat = (item) => {
-    setChatTargetItem(item);
-    setIsChatOpen(true);
-  };
-
-  const handleTriggerEscrow = (item) => {
-    setEscrowTargetItem(item);
-    setIsEscrowOpen(true);
-  };
-
-  const handleOpenOfferModal = (req) => {
-    setSelectedWantedRequest(req);
-    setIsOfferModalOpen(true);
-  };
-
-  const handleSendOffer = async (offerData) => {
-    showNotification('Offer sent to student! Escrow handshake ready.');
-    if (selectedWantedRequest) {
-      try {
-        await api.submitOffer(selectedWantedRequest.id, offerData || {});
-      } catch (err) {
-        console.warn('Backend offer sync:', err.message);
-      }
+  const handleDeleteWanted = async (id) => {
+    if (!window.confirm('Delete this request?')) return;
+    try {
+      await api.deleteWanted(id);
+      showNotification('Request deleted.');
+      loadWanted();
+      bump();
+    } catch (err) {
+      showNotification(err.message);
     }
   };
 
-  // Switching campus: close anything tied to the old campus and confirm the switch.
-  const handleSelectCampus = (idOrLabel) => {
-    selectCampus(idOrLabel);
-    setIsChatOpen(false);
-    setIsEscrowOpen(false);
-    setIsOfferModalOpen(false);
-    setChatTargetItem(null);
-    setEscrowTargetItem(null);
-    setSelectedWantedRequest(null);
+  const handleLogout = () => {
+    logout();
+    setActiveTab('marketplace');
+    showNotification('You have been logged out.');
   };
 
-  const wishlistCount = listings.filter((item) => item.isWishlisted).length;
+  const userCampusId = user?.campusId;
+  const campusAccess = useMemo(
+    () => ({
+      isLoggedIn,
+      isSameCampus,
+      userCampus,
+      onSwitchToMyCampus: () => {
+        if (userCampusId) selectCampus(userCampusId);
+      },
+      onVerifyCampus: () => openAuth('register'),
+    }),
+    [isLoggedIn, isSameCampus, userCampus, userCampusId, selectCampus, openAuth]
+  );
+
+  const wishlistCount = listings.filter((l) => l.isWishlisted).length;
+
+  if (authLoading) {
+    return <div className="min-h-screen flex items-center justify-center text-sm text-slate-500">Loading…</div>;
+  }
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Toast Alert */}
-      {notificationMessage && (
-        <div className="fixed top-20 right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3 animate-in fade-in slide-in-from-top-4">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-          <span className="text-xs font-semibold">{notificationMessage}</span>
+      {toast && (
+        <div role="status" className="fixed top-20 right-6 z-[60] bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3 max-w-sm">
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+          <span className="text-xs font-semibold">{toast.msg}</span>
         </div>
       )}
 
-      {/* Main Top Navigation Bar — render <CampusSelector /> inside it (see notes) */}
       <Navbar
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        onOpenPostModal={() => setIsPostModalOpen(true)}
+        setActiveTab={goTo}
+        onOpenPostModal={() => openPostModal()}
         wishlistCount={wishlistCount}
-        selectedCampus={campus.label}
-        setSelectedCampus={handleSelectCampus}
-        onOpenNotification={() => showNotification('You have 3 active escrow alerts and 1 price drop notification.')}
+        user={user}
+        onLogin={() => openAuth('login')}
+        onSignup={() => openAuth('register')}
+        onLogout={handleLogout}
       />
 
-      {/* Dynamic Page Views — keyed by campus so page-local filters/search reset on switch */}
-      <main className="flex-1" key={campus.id}>
+      <main className="flex-1">
         {activeTab === 'marketplace' && (
           <MarketplacePage
             listings={listings}
+            stats={stats}
+            loading={listingsState.loading}
+            error={listingsState.error}
+            onRetry={loadListings}
             onToggleWishlist={handleToggleWishlist}
-            onOpenChat={handleOpenChat}
-            onNavigateToHubs={() => setActiveTab('verification')}
+            onMakeOffer={openOfferModal}
+            onPostItem={() => openPostModal()}
+            onNavigateToHubs={() => goTo(isLoggedIn ? 'account' : 'marketplace')}
+            campusAccess={campusAccess}
           />
-        )}
-
-        {activeTab === 'verification' && (
-          <VerificationPage selectedCampus={campus.label} setSelectedCampus={handleSelectCampus} />
         )}
 
         {activeTab === 'wanted' && (
           <WantedBoardPage
-            wantedRequests={wantedRequests}
-            onOpenWantedModal={() => setIsWantedModalOpen(true)}
-            onOpenOfferModal={handleOpenOfferModal}
+            wantedRequests={wanted}
+            onOpenWantedModal={openWantedModal}
+            onOpenOfferModal={openWantedOfferModal}
+            onSetWantedStatus={handleWantedStatus}
+            onDeleteWanted={handleDeleteWanted}
+            campusAccess={campusAccess}
           />
         )}
 
         {activeTab === 'advanced-search' && (
-          <AdvancedSearchPage onOpenChat={handleOpenChat} onTriggerEscrow={handleTriggerEscrow} />
-        )}
-
-        {activeTab === 'wishlist' && (
-          <WishlistPage
-            listings={listings}
+          <AdvancedSearchPage
+            onMakeOffer={openOfferModal}
             onToggleWishlist={handleToggleWishlist}
-            onOpenChat={handleOpenChat}
-            onTriggerEscrow={handleTriggerEscrow}
+            refreshKey={dataVersion}
+            campusAccess={campusAccess}
           />
         )}
 
-        {activeTab === 'bundles' && (
-          <MoveOutBundlesPage onTriggerEscrow={handleTriggerEscrow} onOpenPostModal={() => setIsPostModalOpen(true)} />
+        {activeTab === 'wishlist' && isLoggedIn && (
+          <WishlistPage onToggleWishlist={handleToggleWishlist} onMakeOffer={openOfferModal} onToast={showNotification} refreshKey={dataVersion} />
         )}
 
-        {activeTab === 'synopsis' && <SynopsisPage />}
+        {activeTab === 'account' && isLoggedIn && (
+          <AccountPage
+            user={user}
+            userCampus={userCampus}
+            onUserUpdated={setUser}
+            onEditListing={(l) => openPostModal(l)}
+            onPostItem={() => {
+              if (user?.campusId && user.campusId !== campus.id) selectCampus(user.campusId);
+              setPostModal({ open: true, listing: null });
+            }}
+            onOpenWantedModal={() => {
+              if (user?.campusId && user.campusId !== campus.id) selectCampus(user.campusId);
+              setIsWantedModalOpen(true);
+            }}
+            onListingsChanged={() => {
+              loadListings();
+              bump();
+            }}
+            onToggleWishlist={handleToggleWishlist}
+            onMakeOffer={openOfferModal}
+            onSetWantedStatus={handleWantedStatus}
+            onDeleteWanted={handleDeleteWanted}
+            onToast={showNotification}
+            refreshKey={dataVersion}
+          />
+        )}
+
       </main>
 
-      {/* Global Footer */}
-      <Footer onNavigate={(tab) => setActiveTab(tab)} activeTab={activeTab} />
+      <Footer onNavigate={goTo} />
 
-      {/* Global Modals & Drawers */}
+      <AuthModal isOpen={auth.open} initialMode={auth.mode} onClose={() => setAuth((a) => ({ ...a, open: false }))} onAuthenticated={(u) => showNotification(`Welcome, ${u.name.split(' ')[0]}!`)} />
+
       <PostItemModal
-        isOpen={isPostModalOpen}
-        onClose={() => setIsPostModalOpen(false)}
-        onAddItem={handleAddItem}
-        selectedCampus={campus.label}
+        isOpen={postModal.open}
+        listing={postModal.listing}
+        onClose={() => setPostModal({ open: false, listing: null })}
+        onSubmit={handleSubmitListing}
       />
 
-      <PostWantedModal
-        isOpen={isWantedModalOpen}
-        onClose={() => setIsWantedModalOpen(false)}
-        onAddWanted={handleAddWanted}
-      />
+      {offerTarget && <MakeOfferModal listing={offerTarget} onClose={() => setOfferTarget(null)} onSubmit={handleSendOffer} />}
+
+      <PostWantedModal isOpen={isWantedModalOpen} onClose={() => setIsWantedModalOpen(false)} onAddWanted={handleAddWanted} />
 
       <OfferModal
-        isOpen={isOfferModalOpen}
-        onClose={() => setIsOfferModalOpen(false)}
-        wantedRequest={selectedWantedRequest}
-        onSendOffer={handleSendOffer}
+        isOpen={Boolean(wantedOfferTarget)}
+        onClose={() => setWantedOfferTarget(null)}
+        wantedRequest={wantedOfferTarget}
+        onSendOffer={handleSendWantedOffer}
       />
-
-      <ChatDrawer
-        isOpen={isChatOpen}
-        onClose={() => setIsChatOpen(false)}
-        targetItem={chatTargetItem}
-        onTriggerEscrow={(item) => {
-          setIsChatOpen(false);
-          handleTriggerEscrow(item);
-        }}
-      />
-
-      <EscrowModal isOpen={isEscrowOpen} onClose={() => setIsEscrowOpen(false)} targetItem={escrowTargetItem} />
     </div>
   );
 }
@@ -324,7 +378,9 @@ function AppShell() {
 export default function App() {
   return (
     <CampusProvider>
-      <AppShell />
+      <AuthProvider>
+        <AppShell />
+      </AuthProvider>
     </CampusProvider>
   );
 }

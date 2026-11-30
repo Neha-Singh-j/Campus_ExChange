@@ -127,7 +127,7 @@ export default function CampusSelector({ className = '' }) {
 
       {open && (
         <div
-          className="absolute left-0 top-full mt-2 z-50 w-[min(92vw,22rem)] rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2"
+          className="absolute left-0 top-full mt-2 z-50 w-[min(calc(100vw-3rem),22rem)] rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2"
           onKeyDown={onKeyDown}
         >
           <div className="p-3 border-b border-slate-100">

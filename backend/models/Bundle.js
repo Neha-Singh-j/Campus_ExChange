@@ -2,7 +2,6 @@ const mongoose = require('mongoose');
 
 const bundleSchema = new mongoose.Schema(
   {
-    id: { type: String, index: true },
     title: { type: String, required: true, trim: true },
     price: { type: Number, required: true, min: 0 },
     retailPrice: { type: Number, required: true },
@@ -11,7 +10,7 @@ const bundleSchema = new mongoose.Schema(
     note: { type: String, default: '' },
     seller: {
       name: { type: String, default: 'Senior Student' },
-      major: { type: String, default: "Cal '25" },
+      major: { type: String, default: "B.Tech '26" },
       initials: { type: String, default: 'SR' },
       avCls: { type: String, default: 'avatar-dk' },
       isSenior: { type: Boolean, default: true }
@@ -21,12 +20,10 @@ const bundleSchema = new mongoose.Schema(
       enum: ['dorm', 'eecs', 'kitchen', 'furniture', 'mcat', 'studio', 'all'],
       default: 'dorm'
     },
-    zone: { type: String, default: 'Unit 2 Towle Hall Loading Zone' },
+    zone: { type: String, default: 'North Campus Hostel Loading Zone' },
     includesDolly: { type: Boolean, default: true },
     grad: { type: String, default: 'linear-gradient(135deg,#8a9db8,#5a7290)' },
-    claimed: { type: Boolean, default: false },
-    sellerId: { type: String, default: null },
-    claimedBy: { type: String, default: null }
+    claimed: { type: Boolean, default: false }
   },
   { timestamps: true }
 );
